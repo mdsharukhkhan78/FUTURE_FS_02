@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><meta name="author" content="Md Sharukh Khan" /><title>
+    Folio • Lead desk
+  </title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #f4f6fa;
+      color: #1a2440;
+      font: 15px/1.5 Arial;
+      margin: 0;
+    }
+    header {
+      background: #142343;
+      color: white;
+    }
+    nav,
+    main {
+      width: min(1100px, 92%);
+      margin: auto;
+    }
+    nav,
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    nav {
+      padding: 20px 0;
+      font-size: 22px;
+    }
+    nav b:first-letter {
+      color: #90d8ff;
+    }
+    main {
+      padding: 36px 0;
+    }
+    h1 {
+      font-size: 36px;
+      letter-spacing: -1.5px;
+      margin: 0;
+    }
+    p,
+    small {
+      color: #64718b;
+    }
+    button,
+    input,
+    textarea,
+    select,
+    article,
+    dialog {
+      font: inherit;
+      border: 1px solid #dce2ee;
+      border-radius: 10px;
+      padding: 11px 15px;
+      background: white;
+      color: inherit;
+    }
+    button {
+      cursor: pointer;
+      font-weight: bold;
+    }
+    button:hover,
+    button.active {
+      border-color: #375ee7;
+      background: #eef2ff;
+    }
+    button.primary {
+      background: #3159db;
+      color: white;
+      border: 0;
+    }
+    #stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin: 22px 0;
+    }
+    #stats button {
+      text-align: left;
+      color: #53627c;
+      padding: 20px;
+    }
+    strong {
+      display: block;
+      font-size: 32px;
+      color: #152440;
+    }
+    article {
+      padding: 20px;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      white-space: nowrap;
+    }
+    td,
+    th {
+      text-align: left;
+      padding: 16px 10px;
+      border-bottom: 1px solid #eef0f6;
+    }
+    th {
+      font-size: 13px;
+      color: #64718b;
+    }
+    td small {
+      display: block;
+    }
+    span {
+      display: inline-block;
+      background: #e3eeff;
+      color: #2858bd;
+      padding: 4px 11px;
+      border-radius: 25px;
+      font-size: 13px;
+    }
+    .Contacted {
+      color: #864700;
+      background: #fff0cf;
+    }
+    .Converted {
+      color: #05694b;
+      background: #d8f7e9;
+    }
+    dialog {
+      width: min(460px, 94%);
+      padding: 28px;
+    }
+    dialog::backdrop {
+      background: #16213c80;
+    }
+    form :is(input, textarea, select) {
+      width: 100%;
+      margin: 5px 0 14px;
+    }
+    #msg {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .danger {
+      color: #a32238;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    #error {
+      color: #ab2548;
+    }
+    input {
+      max-width: 100%;
+    }
+    @media (max-width: 650px) {
+      #stats {
+        grid-template-columns: 1fr 1fr;
+      }
+      article {
+        padding: 10px;
+      }
+      #stats button {
+        padding: 11px;
+      }
+      h1 {
+        font-size: 29px;
+      }
+      td,
+      th {
+        padding: 11px 6px;
+      }
+    }
+  </style>
+  <header>
+    <nav>
+      <b>◈ Folio / CRM</b
+      ><button id="add" class="primary">＋ New enquiry</button>
+    </nav>
+  </header>
+  <main>
+    <div class="row">
+      <h1>Lead pipeline</h1>
+      <button hidden id="logout">Sign out</button>
+    </div>
+    <p id="mode">Connecting…</p>
+    <form id="login" hidden>
+      <label
+        >Admin access key<input
+          required
+          type="password"
+          autocomplete="current-password" /></label
+      ><button class="primary">Sign in</button>
+    </form>
+    <p role="alert" id="error"></p>
+    <div id="desk" hidden>
+      <div id="stats"></div>
+      <article>
+        <div class="row">
+          <b>Client enquiries</b
+          ><input
+            type="search"
+            id="query"
+            placeholder="Search name, email, source"
+            aria-label="Search leads"
+          /><label
+            ><input type="checkbox" id="due" /> Due today or earlier</label
+          >
+        </div>
+        <div style="overflow: auto">
+          <table>
+            <thead>
+              <tr>
+                <th>Contact</th>
+                <th>Source</th>
+                <th>Stage</th>
+                <th>Follow-up</th>
+                <th>Details</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p id="count"></p>
+      </article>
+    </div>
+  </main>
+  <dialog>
+    <div class="row">
+      <b id="title"></b><button id="close" aria-label="Close">×</button>
+    </div>
+    <p id="msg"></p>
+    <form id="create">
+      <label
+        >Name<input
+          name="name"
+          required
+          maxlength="90"
+          pattern=".*\S.*" /></label
+      ><label
+        >Email<input
+          type="email"
+          name="email"
+          required
+          maxlength="150" /></label
+      ><label
+        >Enquiry<textarea name="message" maxlength="1500"></textarea></label
+      ><button class="primary">Submit enquiry</button>
+    </form>
+    <form id="edit">
+      <label
+        >Stage<select name="status">
+          <option>New</option>
+          <option>Contacted</option>
+          <option>Converted</option>
+        </select></label
+      ><label>Follow-up date<input type="date" name="due" /></label
+      ><label
+        >Notes<textarea rows="5" name="notes" maxlength="3000"></textarea>
+      </label>
+      <div class="row">
+        <button class="primary">Save changes</button
+        ><button class="danger" type="button" id="remove">Delete</button>
+      </div>
+    </form>
+    <p id="problem" role="alert"></p>
+  </dialog>
+  <script>
+    const $ = (s) => document.querySelector(s),
+      modal = $("dialog"),
+      stages = ["All", "New", "Contacted", "Converted"];
+    let demo = false,
+      key = "",
+      leads = [],
+      filter = "All",
+      current;
+    const samples = [
+      "Asha Rao",
+      "Kabir Shah",
+      "Leela Das",
+      "Irfan Ali",
+      "Mira Roy",
+    ].map((name, i) => ({
+      _id: String(i),
+      name,
+      email: name.split(" ")[0].toLowerCase() + "@example.com",
+      source: i % 2 ? "Website" : "Portfolio",
+      status: stages[1 + (i % 3)],
+      notes: "",
+      message: [
+        "Need a dashboard for my store.",
+        "Can we discuss a landing page?",
+        "Interested in monthly reports.",
+        "Looking for a portfolio redesign.",
+        "Please share your availability.",
+      ][i],
+      due: "",
+    }));
+    async function api(method = "GET", data, id = "") {
+      const r = await fetch("/api/leads" + (id ? "/" + id : ""), {
+        method,
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + key,
+        },
+        body: JSON.stringify(data),
+      });
+      if (!r.ok)
+        throw Error(
+          r.status === 401
+            ? "Invalid admin key."
+            : "Request failed. Check the details and retry.",
+        );
+      if (method === "GET") return r.json();
+    }
+    function render() {
+      $("#stats").replaceChildren(
+        ...stages.map((t) => {
+          const b = document.createElement("button");
+          b.className = t === filter ? "active" : "";
+          b.textContent = t === "All" ? "All leads" : t;
+          const n = document.createElement("strong");
+          n.textContent = leads.filter(
+            (x) => t === "All" || x.status === t,
+          ).length;
+          b.append(n);
+          b.onclick = () => {
+            filter = t;
+            render();
+          };
+          return b;
+        }),
+      );
+      const now = new Date(),
+        today = new Date(+now - now.getTimezoneOffset() * 60000)
+          .toISOString()
+          .slice(0, 10);
+      const rows = leads.filter(
+        (x) =>
+          (filter === "All" || x.status === filter) &&
+          [x.name, x.email, x.source]
+            .join(" ")
+            .toLowerCase()
+            .includes($("#query").value.toLowerCase()) &&
+          (!$("#due").checked || (x.due && x.due <= today)),
+      );
+      const body = $("tbody");
+      body.replaceChildren();
+      for (const x of rows) {
+        const tr = body.insertRow();
+        function cell(text, tag = "div") {
+          const el = document.createElement(tag);
+          el.textContent = text;
+          tr.insertCell().append(el);
+          return el;
+        }
+        const name = cell(x.name, "b"),
+          email = document.createElement("small");
+        email.textContent = x.email;
+        name.after(email);
+        cell(x.source);
+        cell(x.status, "span").className = x.status;
+        cell(x.due || "—");
+        cell("Open ↗", "button").onclick = () => openLead(x);
+      }
+      $("#count").textContent = rows.length
+        ? rows.length + " of " + leads.length + " leads"
+        : "No matching leads";
+    }
+    async function refresh() {
+      if (!demo) leads = await api();
+      $("#login").hidden = true;
+      $("#logout").hidden = demo;
+      $("#desk").hidden = false;
+      render();
+    }
+    function openLead(x) {
+      current = x;
+      $("#problem").textContent = "";
+      $("#title").textContent = x ? x.name : "New enquiry";
+      $("#msg").textContent = x
+        ? x.message
+        : "Submit a contact request to the lead desk.";
+      $("#create").hidden = !!x;
+      $("#edit").hidden = !x;
+      if (x)
+        for (const k of ["status", "due", "notes"])
+          $("#edit").elements[k].value = x[k];
+      modal.showModal();
+    }
+    async function save(method, data) {
+      const id = current?._id;
+      try {
+        if (demo) {
+          if (method === "POST")
+            leads.unshift({
+              ...data,
+              _id: String(Date.now()),
+              source: "Website",
+              status: "New",
+              notes: "",
+              due: "",
+            });
+          else if (method === "PATCH") Object.assign(current, data);
+          else leads = leads.filter((x) => x._id !== id);
+          localStorage.setItem("sharukh-folio-demo", JSON.stringify(leads));
+        } else await api(method, data, id);
+        modal.close();
+        $("#create").reset();
+        $("#error").textContent = method === "POST" ? "Enquiry saved." : "";
+        if (demo || key) await refresh();
+      } catch (e) {
+        $(modal.open ? "#problem" : "#error").textContent = e.message;
+      }
+    }
+    $("#login").onsubmit = async (e) => {
+      e.preventDefault();
+      key = $("#login input").value;
+      $("#error").textContent = "";
+      try {
+        await refresh();
+        e.target.reset();
+      } catch (e) {
+        key = "";
+        $("#error").textContent = e.message;
+      }
+    };
+    $("#create").onsubmit = (e) => {
+      e.preventDefault();
+      save("POST", Object.fromEntries(new FormData(e.target)));
+    };
+    $("#edit").onsubmit = (e) => {
+      e.preventDefault();
+      save("PATCH", Object.fromEntries(new FormData(e.target)));
+    };
+    $("#remove").onclick = () => {
+      if (confirm("Delete this lead permanently?")) save("DELETE");
+    };
+    $("#close").onclick = () => modal.close();
+    $("#add").onclick = () => openLead();
+    $("#logout").onclick = () => location.reload();
+    $("#query").oninput = render;
+    $("#due").onchange = render;
+    async function init() {
+      try {
+        if (location.protocol === "file:" || location.pathname !== "/")
+          throw Error();
+        const info = await (await fetch("/api/health")).json();
+        if (info.app !== "folio") throw Error();
+        $("#mode").textContent =
+          "Connected to " +
+          info.database +
+          " · Sign in to manage leads or submit a new enquiry.";
+        $("#login").hidden = false;
+      } catch {
+        demo = true;
+        $("#mode").textContent =
+          "Interactive demo • Sample data saved only in this browser. Use fictional details.";
+        leads =
+          JSON.parse(localStorage.getItem("sharukh-folio-demo") || "null") ||
+          samples;
+        refresh();
+      }
+    }
+    init();
+  </script>
+</html>
