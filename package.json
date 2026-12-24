@@ -1,0 +1,1 @@
+{"name":"folio-leads","private":true,"scripts":{"start":"node server.js"},"engines":{"node":">=24"},"dependencies":{"express":"^5.3.0","express-rate-limit":"^8.7.6","mongodb":"^7.10.1","nodemailer":"^11.1.0"}}
